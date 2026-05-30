@@ -1,0 +1,50 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ action }} Program Kerja{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center gap-3">
+  <a href="{% url 'proker_list' %}" class="text-slate-400 hover:text-white">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+  </a>
+  <h1 class="text-xl font-bold text-white">{{ action }} Program Kerja</h1>
+</div>
+<div class="max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-6">
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Nama Program Kerja *</label>
+      <input name="nama" required value="{{ proker.nama|default:'' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500" placeholder="Nama program kerja">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-slate-300 text-sm font-medium mb-2">Departemen *</label>
+        <select name="departemen" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+          <option value="">— Pilih —</option>
+          {% for d in departemen_list %}<option value="{{ d.pk }}" {% if proker.departemen_id == d.pk %}selected{% endif %}>{{ d.nama }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-slate-300 text-sm font-medium mb-2">Status</label>
+        <select name="status" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+          {% for val, label in status_choices %}<option value="{{ val }}" {% if proker.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-slate-300 text-sm font-medium mb-2">Anggaran (Rp)</label>
+        <input name="anggaran" type="number" value="{{ proker.anggaran|default:0 }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+      </div>
+      <div>
+        <label class="block text-slate-300 text-sm font-medium mb-2">Tanggal Rencana</label>
+        <input name="tanggal_rencana" type="date" value="{{ proker.tanggal_rencana|date:'Y-m-d'|default:'' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+      </div>
+    </div>
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Deskripsi</label>
+      <textarea name="deskripsi" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none placeholder-slate-500" placeholder="Deskripsi program kerja">{{ proker.deskripsi|default:'' }}</textarea>
+    </div>
+    <div class="flex gap-3">
+      <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">Simpan</button>
+      <a href="{% url 'proker_list' %}" class="bg-slate-800 text-slate-300 px-6 py-2.5 rounded-xl text-sm transition">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

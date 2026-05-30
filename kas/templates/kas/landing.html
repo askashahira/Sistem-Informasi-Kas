@@ -1,0 +1,160 @@
+{% extends 'kas/base.html' %}
+{% block title %}Kas HMIF Kabinet Aksara{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white py-20 px-6">
+  <div class="max-w-5xl mx-auto text-center">
+    <div class="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-300 text-xs font-semibold px-4 py-2 rounded-full mb-6 border border-indigo-500/30">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      Transparansi Keuangan Publik
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold mb-4">Kas HMIF<br><span class="text-indigo-400">Kabinet Aksara</span></h1>
+    <p class="text-slate-400 text-lg mb-10 max-w-xl mx-auto">Laporan keuangan himpunan yang transparan, akuntabel, dan dapat diakses semua anggota.</p>
+
+    {% if periode %}
+    <!-- Saldo Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto">
+      <div class="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6">
+        <p class="text-slate-400 text-sm mb-1">Saldo Kas</p>
+        <p class="text-2xl font-bold text-white">Rp {{ saldo|floatformat:0 }}</p>
+        <p class="text-xs text-slate-500 mt-1">Periode {{ periode.nama }}</p>
+      </div>
+      <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-6">
+        <p class="text-emerald-400 text-sm mb-1">Total Pemasukan</p>
+        <p class="text-2xl font-bold text-emerald-300">Rp {{ total_masuk|floatformat:0 }}</p>
+      </div>
+      <div class="bg-red-500/10 border border-red-500/20 rounded-2xl p-6">
+        <p class="text-red-400 text-sm mb-1">Total Pengeluaran</p>
+        <p class="text-2xl font-bold text-red-300">Rp {{ total_keluar|floatformat:0 }}</p>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-slate-500 bg-white/5 rounded-2xl p-6 inline-block">Belum ada periode aktif.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if periode %}
+<!-- CHART + DEPARTEMEN -->
+<section class="max-w-7xl mx-auto px-6 py-14">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+    <!-- Donut chart -->
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Distribusi Pengeluaran per Departemen</h2>
+      <div class="flex justify-center"><canvas id="donutChart" width="280" height="280"></canvas></div>
+    </div>
+    <!-- Bar chart -->
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Anggaran vs Realisasi</h2>
+      <canvas id="barChart" height="280"></canvas>
+    </div>
+  </div>
+
+  <!-- Departemen Cards -->
+  <h2 class="text-2xl font-bold text-gray-900 mb-6">Pengeluaran per Departemen</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for item in departemen_list %}
+    <a href="{% url 'departemen_detail' item.obj.pk %}" class="card p-5 hover:shadow-md transition-shadow group block">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold" style="background:{{ item.obj.warna }}">
+            {{ item.obj.singkatan|slice:":2" }}
+          </div>
+          <div>
+            <p class="font-semibold text-gray-900 text-sm group-hover:text-indigo-600 transition-colors">{{ item.obj.nama }}</p>
+            <p class="text-xs text-gray-400">{{ item.obj.singkatan }}</p>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-gray-300 group-hover:text-indigo-400 transition-colors mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </div>
+      <div class="space-y-1 mb-3">
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>Realisasi</span><span class="font-medium text-gray-700">Rp {{ item.total|floatformat:0 }}</span>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>Anggaran</span><span class="font-medium text-gray-700">Rp {{ item.anggaran|floatformat:0 }}</span>
+        </div>
+      </div>
+      <div class="w-full bg-gray-100 rounded-full h-1.5">
+        <div class="h-1.5 rounded-full transition-all" style="width:{{ item.persen }}%; background:{{ item.obj.warna }}; max-width:100%"></div>
+      </div>
+      <p class="text-xs text-gray-400 mt-1">{{ item.persen }}% terpakai</p>
+    </a>
+    {% empty %}
+    <p class="text-gray-400 col-span-3">Belum ada data departemen.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- TRANSAKSI TERBARU -->
+<section class="max-w-7xl mx-auto px-6 pb-16">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-gray-900">Transaksi Terbaru</h2>
+    <a href="{% url 'riwayat_transaksi' %}" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">Lihat semua →</a>
+  </div>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-100">
+        <tr>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Tanggal</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Keterangan</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Departemen</th>
+          <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Jumlah</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for t in transaksi_terbaru %}
+        <tr class="hover:bg-gray-50/50 transition-colors">
+          <td class="px-5 py-3.5 text-gray-500 whitespace-nowrap">{{ t.tanggal|date:"d M Y" }}</td>
+          <td class="px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="badge {% if t.jenis == 'masuk' %}badge-masuk{% else %}badge-keluar{% endif %}">
+                {{ t.get_jenis_display }}
+              </span>
+              <span class="font-medium text-gray-800">{{ t.judul }}</span>
+            </div>
+          </td>
+          <td class="px-5 py-3.5 text-gray-500">{{ t.departemen.singkatan|default:"—" }}</td>
+          <td class="px-5 py-3.5 text-right font-semibold {% if t.jenis == 'masuk' %}text-emerald-600{% else %}text-red-500{% endif %}">
+            {% if t.jenis == 'masuk' %}+{% else %}-{% endif %}Rp {{ t.jumlah|floatformat:0 }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<script>
+const labels = {{ chart_labels|safe }};
+const data = {{ chart_data|safe }};
+const colors = {{ chart_colors|safe }};
+
+if (labels.length > 0) {
+  // Donut
+  new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 8 }] },
+    options: { cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } } } }
+  });
+
+  // Bar
+  const barLabels = {{ chart_labels|safe }};
+  const anggaranData = [{% for item in departemen_list %}{{ item.anggaran }},{% endfor %}];
+  const realisasiData = [{% for item in departemen_list %}{{ item.total }},{% endfor %}];
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [
+        { label: 'Anggaran', data: anggaranData, backgroundColor: 'rgba(99,102,241,0.3)', borderColor: '#6366f1', borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Realisasi', data: realisasiData, backgroundColor: 'rgba(239,68,68,0.5)', borderColor: '#ef4444', borderWidth: 1.5, borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { callback: v => 'Rp '+v.toLocaleString('id-ID') } } } }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Detail Transaksi — SiKas HMIF{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center gap-3">
+  <a href="{% url 'transaksi_list' %}" class="text-slate-400 hover:text-white transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+  </a>
+  <h1 class="text-xl font-bold text-white">Detail Transaksi</h1>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Detail transaksi -->
+  <div class="lg:col-span-2 space-y-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div class="flex items-start justify-between mb-5">
+        <div>
+          <span class="badge {% if transaksi.jenis == 'masuk' %}badge-masuk{% else %}badge-keluar{% endif %} mb-2">{{ transaksi.get_jenis_display }}</span>
+          <h2 class="text-xl font-bold text-white mt-1">{{ transaksi.judul }}</h2>
+        </div>
+        <p class="text-2xl font-bold {% if transaksi.jenis == 'masuk' %}text-emerald-400{% else %}text-red-400{% endif %}">
+          {% if transaksi.jenis == 'masuk' %}+{% else %}-{% endif %}Rp {{ transaksi.jumlah|floatformat:0 }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="bg-slate-800/50 rounded-xl p-4">
+          <p class="text-slate-400 text-xs mb-1">Tanggal</p>
+          <p class="text-slate-100 font-medium">{{ transaksi.tanggal|date:"d F Y" }}</p>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-4">
+          <p class="text-slate-400 text-xs mb-1">Departemen</p>
+          <p class="text-slate-100 font-medium">{{ transaksi.departemen.nama|default:"—" }}</p>
+        </div>
+        {% if transaksi.program_kerja %}
+        <div class="bg-slate-800/50 rounded-xl p-4 col-span-2">
+          <p class="text-slate-400 text-xs mb-1">Program Kerja</p>
+          <p class="text-slate-100 font-medium">{{ transaksi.program_kerja.nama }}</p>
+        </div>
+        {% endif %}
+        {% if transaksi.keterangan %}
+        <div class="bg-slate-800/50 rounded-xl p-4 col-span-2">
+          <p class="text-slate-400 text-xs mb-1">Keterangan</p>
+          <p class="text-slate-100">{{ transaksi.keterangan }}</p>
+        </div>
+        {% endif %}
+        <div class="bg-slate-800/50 rounded-xl p-4">
+          <p class="text-slate-400 text-xs mb-1">Dicatat oleh</p>
+          <p class="text-slate-100">{{ transaksi.dibuat_oleh.get_full_name|default:transaksi.dibuat_oleh.username|default:"—" }}</p>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-4">
+          <p class="text-slate-400 text-xs mb-1">Waktu input</p>
+          <p class="text-slate-100 text-xs">{{ transaksi.dibuat_pada|date:"d M Y H:i" }}</p>
+        </div>
+      </div>
+
+      {% if transaksi.bukti %}
+      <div class="mt-4">
+        <p class="text-slate-400 text-xs mb-2">Bukti Transaksi</p>
+        <img src="{{ transaksi.bukti.url }}" alt="Bukti" class="rounded-xl max-h-64 border border-slate-700 object-contain">
+      </div>
+      {% endif %}
+
+      {% if is_bendahara %}
+      <div class="flex gap-3 mt-5 pt-5 border-t border-slate-800">
+        <a href="{% url 'transaksi_edit' transaksi.pk %}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Edit Transaksi</a>
+        <form method="post" action="{% url 'transaksi_delete' transaksi.pk %}" onsubmit="return confirm('Hapus transaksi ini?')">
+          {% csrf_token %}
+          <button type="submit" class="bg-red-900/40 hover:bg-red-900/60 text-red-400 border border-red-800/50 px-4 py-2 rounded-xl text-sm font-medium transition">Hapus</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Komentar -->
+  <div class="space-y-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+        <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        Catatan & Komentar
+      </h3>
+
+      <!-- Add comment form -->
+      <form method="post" class="mb-5">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="tambah">
+        <textarea name="isi" rows="3" placeholder="Tulis catatan atau komentar..."
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm placeholder-slate-500 focus:outline-none focus:border-yellow-500 resize-none"></textarea>
+        <button type="submit" class="mt-2 w-full bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 border border-yellow-600/40 px-4 py-2 rounded-xl text-sm font-medium transition">
+          Tambah Komentar
+        </button>
+      </form>
+
+      <!-- Komentar list -->
+      <div class="space-y-3">
+        {% for k in komentar_list %}
+        <div class="bg-slate-800 rounded-xl p-4 group">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-xs font-bold text-white">
+                {{ k.penulis.get_full_name|first|upper|default:k.penulis.username|first|upper }}
+              </div>
+              <span class="text-slate-200 text-xs font-semibold">{{ k.penulis.get_full_name|default:k.penulis.username }}</span>
+              <span class="badge text-xs {% if k.penulis.profil.role == 'ketua' %}badge-ketua{% else %}badge-bendahara{% endif %}">
+                {% if k.penulis.profil.role == 'ketua' %}Ketua{% else %}Bendahara{% endif %}
+              </span>
+            </div>
+            <span class="text-slate-500 text-xs">{{ k.dibuat_pada|date:"d M Y H:i" }}</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed" id="isi-{{ k.pk }}">{{ k.isi }}</p>
+
+          {% if k.penulis == request.user %}
+          <div class="flex gap-3 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onclick="editKomentar({{ k.pk }}, '{{ k.isi|escapejs }}')" class="text-xs text-indigo-400 hover:text-indigo-300">Edit</button>
+            <form method="post" class="inline" onsubmit="return confirm('Hapus komentar?')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="hapus">
+              <input type="hidden" name="komentar_id" value="{{ k.pk }}">
+              <button type="submit" class="text-xs text-red-400 hover:text-red-300">Hapus</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-slate-500 text-sm text-center py-4">Belum ada komentar.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit komentar modal -->
+<div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center px-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-md">
+    <h3 class="text-white font-semibold mb-4">Edit Komentar</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="komentar_id" id="editKomentarId">
+      <textarea name="isi" id="editIsi" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-indigo-500 resize-none mb-4"></textarea>
+      <div class="flex gap-3">
+        <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Simpan</button>
+        <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="flex-1 bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-sm transition">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function editKomentar(id, isi) {
+  document.getElementById('editKomentarId').value = id;
+  document.getElementById('editIsi').value = isi;
+  document.getElementById('editModal').classList.remove('hidden');
+}
+</script>
+{% endblock %}

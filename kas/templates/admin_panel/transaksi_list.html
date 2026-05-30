@@ -1,0 +1,106 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Transaksi — SiKas HMIF{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Transaksi</h1>
+    <p class="text-slate-400 text-sm">Periode: {{ periode.nama|default:"—" }}</p>
+  </div>
+  {% if is_bendahara %}
+  <a href="{% url 'transaksi_create' %}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Tambah Transaksi
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filter -->
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5 flex flex-wrap gap-3">
+  <form method="get" class="flex flex-wrap gap-3 w-full">
+    <input name="q" value="{{ q }}" placeholder="Cari transaksi..." class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-slate-200 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-48">
+    <select name="jenis" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-slate-200 text-sm focus:outline-none">
+      <option value="">Semua Jenis</option>
+      <option value="masuk" {% if jenis == 'masuk' %}selected{% endif %}>Pemasukan</option>
+      <option value="keluar" {% if jenis == 'keluar' %}selected{% endif %}>Pengeluaran</option>
+    </select>
+    <select name="dep" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-slate-200 text-sm focus:outline-none">
+      <option value="">Semua Departemen</option>
+      {% for d in departemen_list %}<option value="{{ d.pk }}" {% if dep == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.nama }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Filter</button>
+    <a href="{% url 'transaksi_list' %}" class="text-slate-400 hover:text-slate-200 px-3 py-2 text-sm transition">Reset</a>
+  </form>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-800/50">
+      <tr>
+        <th class="text-left px-5 py-3 text-slate-400 text-xs font-semibold uppercase">Tanggal</th>
+        <th class="text-left px-5 py-3 text-slate-400 text-xs font-semibold uppercase">Judul</th>
+        <th class="text-left px-5 py-3 text-slate-400 text-xs font-semibold uppercase hidden md:table-cell">Departemen</th>
+        <th class="text-right px-5 py-3 text-slate-400 text-xs font-semibold uppercase">Jumlah</th>
+        <th class="text-center px-5 py-3 text-slate-400 text-xs font-semibold uppercase">Komentar</th>
+        <th class="px-5 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      {% for t in page_obj %}
+      <tr class="hover:bg-slate-800/30 transition-colors">
+        <td class="px-5 py-4 text-slate-400 text-xs whitespace-nowrap">{{ t.tanggal|date:"d M Y" }}</td>
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-2">
+            <span class="badge {% if t.jenis == 'masuk' %}badge-masuk{% else %}badge-keluar{% endif %}">{{ t.get_jenis_display }}</span>
+            <span class="text-slate-200 font-medium">{{ t.judul|truncatechars:40 }}</span>
+            {% if t.bukti %}<span class="text-xs bg-slate-700 text-slate-400 px-2 py-0.5 rounded">📎</span>{% endif %}
+          </div>
+        </td>
+        <td class="px-5 py-4 text-slate-400 hidden md:table-cell">{{ t.departemen.singkatan|default:"—" }}</td>
+        <td class="px-5 py-4 text-right font-semibold {% if t.jenis == 'masuk' %}text-emerald-400{% else %}text-red-400{% endif %}">
+          {% if t.jenis == 'masuk' %}+{% else %}-{% endif %}Rp {{ t.jumlah|floatformat:0 }}
+        </td>
+        <td class="px-5 py-4 text-center">
+          {% with count=t.komentar.count %}
+          {% if count > 0 %}
+          <span class="bg-yellow-500/20 text-yellow-400 text-xs px-2 py-0.5 rounded-full font-medium">{{ count }}</span>
+          {% else %}
+          <span class="text-slate-600">—</span>
+          {% endif %}
+          {% endwith %}
+        </td>
+        <td class="px-5 py-4 text-right">
+          <div class="flex items-center justify-end gap-2">
+            <a href="{% url 'transaksi_detail' t.pk %}" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Detail</a>
+            {% if is_bendahara %}
+            <a href="{% url 'transaksi_edit' t.pk %}" class="text-xs text-slate-400 hover:text-white transition">Edit</a>
+            <form method="post" action="{% url 'transaksi_delete' t.pk %}" onsubmit="return confirm('Hapus transaksi ini?')">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-red-500 hover:text-red-400 transition">Hapus</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center py-16 text-slate-500">Belum ada transaksi.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-between text-sm">
+    <p class="text-slate-500">{{ page_obj.start_index }}–{{ page_obj.end_index }} dari {{ page_obj.paginator.count }}</p>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&jenis={{ jenis }}&dep={{ dep }}&q={{ q }}" class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-700 transition text-xs">← Prev</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&jenis={{ jenis }}&dep={{ dep }}&q={{ q }}" class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-700 transition text-xs">Next →</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

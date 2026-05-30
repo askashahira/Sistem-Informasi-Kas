@@ -1,0 +1,87 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ action }} Transaksi — SiKas HMIF{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center gap-3">
+  <a href="{% url 'transaksi_list' %}" class="text-slate-400 hover:text-white">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+  </a>
+  <h1 class="text-xl font-bold text-white">{{ action }} Transaksi</h1>
+</div>
+
+<div class="max-w-2xl">
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="md:col-span-2">
+          <label class="block text-slate-300 text-sm font-medium mb-2">Judul Transaksi *</label>
+          <input name="judul" required value="{{ transaksi.judul|default:'' }}" placeholder="Contoh: Pembelian ATK Proker PKKMB"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Jenis *</label>
+          <select name="jenis" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+            <option value="masuk" {% if transaksi.jenis == 'masuk' %}selected{% endif %}>Pemasukan</option>
+            <option value="keluar" {% if transaksi.jenis == 'keluar' %}selected{% endif %}>Pengeluaran</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Jumlah (Rp) *</label>
+          <input name="jumlah" type="number" required value="{{ transaksi.jumlah|default:'' }}" placeholder="0"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Tanggal *</label>
+          <input name="tanggal" type="date" required value="{{ transaksi.tanggal|date:'Y-m-d'|default:'' }}"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Departemen</label>
+          <select name="departemen" id="depSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+            <option value="">— Pilih departemen —</option>
+            {% for d in departemen_list %}<option value="{{ d.pk }}" {% if transaksi.departemen_id == d.pk %}selected{% endif %}>{{ d.nama }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Program Kerja</label>
+          <select name="program_kerja" id="prokerSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+            <option value="">— Pilih program kerja —</option>
+            {% for p in proker_list %}<option value="{{ p.pk }}" {% if transaksi.program_kerja_id == p.pk %}selected{% endif %}>{{ p.nama }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-slate-300 text-sm font-medium mb-2">Keterangan</label>
+          <textarea name="keterangan" rows="3" placeholder="Keterangan tambahan..."
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500 resize-none">{{ transaksi.keterangan|default:'' }}</textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-slate-300 text-sm font-medium mb-2">Bukti Transaksi</label>
+          <input name="bukti" type="file" accept="image/*"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-400 text-sm focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+          {% if transaksi.bukti %}
+          <p class="text-slate-400 text-xs mt-1">File saat ini: <a href="{{ transaksi.bukti.url }}" target="_blank" class="text-indigo-400">Lihat</a></p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">Simpan</button>
+        <a href="{% url 'transaksi_list' %}" class="bg-slate-800 text-slate-300 hover:text-white px-6 py-2.5 rounded-xl text-sm font-medium transition">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('depSelect').addEventListener('change', function() {
+  const depId = this.value;
+  const sel = document.getElementById('prokerSelect');
+  if (!depId) { sel.innerHTML = '<option value="">— Pilih program kerja —</option>'; return; }
+  fetch(`/api/proker-by-dep/?dep_id=${depId}`)
+    .then(r => r.json())
+    .then(data => {
+      sel.innerHTML = '<option value="">— Pilih program kerja —</option>';
+      data.proker.forEach(p => sel.innerHTML += `<option value="${p.id}">${p.nama}</option>`);
+    });
+});
+</script>
+{% endblock %}

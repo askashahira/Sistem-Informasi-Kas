@@ -1,0 +1,62 @@
+{% extends 'kas/base.html' %}
+{% block title %}Riwayat Transaksi — SiKas HMIF{% endblock %}
+{% block content %}
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">Riwayat Transaksi</h1>
+  <p class="text-gray-500 mb-8">Periode: {{ periode.nama|default:"—" }}</p>
+
+  <form method="get" class="flex flex-wrap gap-3 mb-6">
+    <select name="jenis" class="border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-700 focus:outline-none focus:border-indigo-400 bg-white">
+      <option value="">Semua Jenis</option>
+      <option value="masuk" {% if jenis_filter == 'masuk' %}selected{% endif %}>Pemasukan</option>
+      <option value="keluar" {% if jenis_filter == 'keluar' %}selected{% endif %}>Pengeluaran</option>
+    </select>
+    <select name="dep" class="border border-gray-200 rounded-xl px-4 py-2 text-sm text-gray-700 focus:outline-none focus:border-indigo-400 bg-white">
+      <option value="">Semua Departemen</option>
+      {% for d in departemen_list %}<option value="{{ d.pk }}" {% if dep_filter == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.nama }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">Filter</button>
+    <a href="{% url 'riwayat_transaksi' %}" class="text-gray-500 hover:text-gray-700 px-3 py-2 text-sm transition">Reset</a>
+  </form>
+
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b"><tr>
+        <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Tanggal</th>
+        <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Keterangan</th>
+        <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Departemen</th>
+        <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Jumlah</th>
+      </tr></thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for t in transaksi_page %}
+        <tr class="hover:bg-gray-50/50 transition-colors">
+          <td class="px-5 py-3.5 text-gray-500 whitespace-nowrap text-xs">{{ t.tanggal|date:"d M Y" }}</td>
+          <td class="px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="badge {% if t.jenis == 'masuk' %}badge-masuk{% else %}badge-keluar{% endif %} text-xs">{{ t.get_jenis_display }}</span>
+              <span class="font-medium text-gray-800">{{ t.judul }}</span>
+            </div>
+            {% if t.program_kerja %}<p class="text-xs text-gray-400 mt-0.5 ml-0">{{ t.program_kerja.nama }}</p>{% endif %}
+          </td>
+          <td class="px-5 py-3.5 text-gray-500 hidden md:table-cell text-xs">{{ t.departemen.singkatan|default:"—" }}</td>
+          <td class="px-5 py-3.5 text-right font-semibold {% if t.jenis == 'masuk' %}text-emerald-600{% else %}text-red-500{% endif %}">
+            {% if t.jenis == 'masuk' %}+{% else %}-{% endif %}Rp {{ t.jumlah|floatformat:0 }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-16 text-gray-400">Tidak ada data transaksi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if transaksi_page.has_other_pages %}
+    <div class="px-6 py-4 border-t flex items-center justify-between text-sm">
+      <p class="text-gray-500">{{ transaksi_page.start_index }}–{{ transaksi_page.end_index }} dari {{ transaksi_page.paginator.count }}</p>
+      <div class="flex gap-2">
+        {% if transaksi_page.has_previous %}<a href="?page={{ transaksi_page.previous_page_number }}&jenis={{ jenis_filter }}&dep={{ dep_filter }}" class="border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition text-xs">← Prev</a>{% endif %}
+        {% if transaksi_page.has_next %}<a href="?page={{ transaksi_page.next_page_number }}&jenis={{ jenis_filter }}&dep={{ dep_filter }}" class="border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition text-xs">Next →</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard — SiKas HMIF{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:500; color:#94a3b8; transition:all 0.15s; }
+    .sidebar-link:hover { background:rgba(99,102,241,0.12); color:#818cf8; }
+    .sidebar-link.active { background:rgba(99,102,241,0.18); color:#818cf8; }
+    .sidebar-section { font-size:11px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:.07em; padding:16px 14px 6px; }
+    .card { background:white; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 16px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:500; }
+    .badge-masuk { background:#dcfce7; color:#166534; }
+    .badge-keluar { background:#fee2e2; color:#991b1b; }
+    .badge-ketua { background:#fef9c3; color:#854d0e; }
+    .badge-bendahara { background:#dbeafe; color:#1e40af; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<aside class="w-60 flex-shrink-0 flex flex-col bg-slate-900 border-r border-slate-800 overflow-y-auto">
+  <!-- Logo -->
+  <div class="p-5 border-b border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+        <span class="text-white font-bold text-sm">SK</span>
+      </div>
+      <div>
+        <p class="text-white font-bold text-sm leading-tight">SiKas HMIF</p>
+        <p class="text-slate-400 text-xs">Kabinet Aksara</p>
+      </div>
+    </div>
+    <!-- User badge -->
+    <div class="mt-4 bg-slate-800 rounded-xl p-3 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+        {{ request.user.get_full_name|first|upper|default:request.user.username|first|upper }}
+      </div>
+      <div class="min-w-0">
+        <p class="text-white text-xs font-semibold truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
+        {% if is_bendahara %}
+          <span class="badge badge-bendahara text-xs">Bendahara</span>
+        {% else %}
+          <span class="badge badge-ketua text-xs">Ketua</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 p-3">
+    <div class="sidebar-section">Menu</div>
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h7v7H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 18h7v3H3z"/></svg>
+      Overview
+    </a>
+    <a href="{% url 'transaksi_list' %}" class="sidebar-link {% if 'transaksi' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Transaksi
+    </a>
+    <a href="{% url 'proker_list' %}" class="sidebar-link {% if 'proker' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      Program Kerja
+    </a>
+    <a href="{% url 'departemen_admin_list' %}" class="sidebar-link {% if 'departemen' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+      Departemen
+    </a>
+    {% if is_bendahara %}
+    <a href="{% url 'user_list' %}" class="sidebar-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      Manajemen User
+    </a>
+    {% endif %}
+
+    <div class="sidebar-section mt-2">Laporan</div>
+    <a href="{% url 'export_pdf' %}" class="sidebar-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      Export PDF
+    </a>
+    <a href="{% url 'export_excel' %}" class="sidebar-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Export Excel
+    </a>
+
+    <div class="sidebar-section mt-2">Publik</div>
+    <a href="{% url 'landing' %}" target="_blank" class="sidebar-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      Lihat Halaman Publik
+    </a>
+  </nav>
+
+  <div class="p-3 border-t border-slate-800">
+    <a href="{% url 'profil_saya' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profil_saya' %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      Profil Saya
+    </a>
+    <a href="{% url 'admin_logout' %}" class="sidebar-link text-red-400 hover:bg-red-900/20 hover:text-red-400 w-full">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Keluar
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto bg-slate-950">
+  <!-- Messages -->
+  {% if messages %}
+  <div class="px-8 pt-6">
+    {% for msg in messages %}
+    <div class="mb-2 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2
+      {% if msg.tags == 'success' %}bg-emerald-900/40 text-emerald-300 border border-emerald-700
+      {% elif msg.tags == 'error' %}bg-red-900/40 text-red-300 border border-red-700
+      {% else %}bg-indigo-900/40 text-indigo-300 border border-indigo-700{% endif %}">
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="p-8">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+</body>
+</html>

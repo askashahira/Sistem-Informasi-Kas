@@ -1,0 +1,38 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ action }} Departemen{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center gap-3">
+  <a href="{% url 'departemen_admin_list' %}" class="text-slate-400 hover:text-white">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+  </a>
+  <h1 class="text-xl font-bold text-white">{{ action }} Departemen</h1>
+</div>
+<div class="max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6">
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Nama Departemen *</label>
+      <input name="nama" required value="{{ dep.nama|default:'' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500">
+    </div>
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Singkatan</label>
+      <input name="singkatan" value="{{ dep.singkatan|default:'' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500" placeholder="Contoh: PSDA, HUMAS">
+    </div>
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Warna</label>
+      <div class="flex items-center gap-3">
+        <input name="warna" type="color" value="{{ dep.warna|default:'#6366f1' }}" class="w-12 h-10 rounded-lg border border-slate-700 cursor-pointer bg-slate-800">
+        <span class="text-slate-400 text-xs">Pilih warna untuk identitas departemen</span>
+      </div>
+    </div>
+    <div>
+      <label class="block text-slate-300 text-sm font-medium mb-2">Deskripsi</label>
+      <textarea name="deskripsi" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none">{{ dep.deskripsi|default:'' }}</textarea>
+    </div>
+    <div class="flex gap-3 pt-1">
+      <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">Simpan</button>
+      <a href="{% url 'departemen_admin_list' %}" class="bg-slate-800 text-slate-300 px-6 py-2.5 rounded-xl text-sm transition">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

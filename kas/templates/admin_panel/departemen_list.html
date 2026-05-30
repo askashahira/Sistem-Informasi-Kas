@@ -1,0 +1,38 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Departemen{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-bold text-white">Departemen</h1>
+  {% if is_bendahara %}
+  <a href="{% url 'departemen_admin_create' %}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Tambah Departemen
+  </a>
+  {% endif %}
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+  {% for dep in deps %}
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm" style="background:{{ dep.warna }}">
+        {{ dep.singkatan|slice:":2" }}
+      </div>
+      <div>
+        <p class="text-white font-semibold">{{ dep.nama }}</p>
+        <p class="text-slate-500 text-xs">{{ dep.jumlah_proker }} program kerja</p>
+      </div>
+    </div>
+    {% if dep.deskripsi %}<p class="text-slate-400 text-sm mb-3">{{ dep.deskripsi }}</p>{% endif %}
+    {% if is_bendahara %}
+    <div class="flex gap-2 mt-3">
+      <a href="{% url 'departemen_admin_edit' dep.pk %}" class="flex-1 text-center bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium transition">Edit</a>
+      <form method="post" action="{% url 'departemen_admin_delete' dep.pk %}" onsubmit="return confirm('Hapus departemen ini?')">
+        {% csrf_token %}
+        <button type="submit" class="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-800/40 px-3 py-1.5 rounded-lg text-xs transition">Hapus</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

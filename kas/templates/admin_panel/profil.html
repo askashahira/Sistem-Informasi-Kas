@@ -1,0 +1,87 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Profil Saya — SiKas HMIF{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Profil Saya</h1>
+  <p class="text-slate-400 text-sm mt-1">Ubah nama dan password akun kamu</p>
+</div>
+
+<div class="max-w-lg">
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+
+    <!-- Avatar & info -->
+    <div class="flex items-center gap-4 mb-6 pb-6 border-b border-slate-800">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
+        {{ request.user.get_full_name|first|upper|default:request.user.username|first|upper }}
+      </div>
+      <div>
+        <p class="text-white font-bold text-lg">{{ request.user.get_full_name|default:request.user.username }}</p>
+        <p class="text-slate-400 text-sm">@{{ request.user.username }}</p>
+        {% if is_bendahara %}
+          <span class="badge badge-bendahara mt-1">Bendahara</span>
+        {% else %}
+          <span class="badge badge-ketua mt-1">Ketua Himpunan</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Nama -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Nama Depan</label>
+          <input name="first_name" value="{{ request.user.first_name }}"
+            placeholder="Nama depan"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">Nama Belakang</label>
+          <input name="last_name" value="{{ request.user.last_name }}"
+            placeholder="Nama belakang"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+        </div>
+      </div>
+
+      <!-- Username (read only) -->
+      <div>
+        <label class="block text-slate-300 text-sm font-medium mb-2">
+          Username <span class="text-slate-500 font-normal">(tidak bisa diubah)</span>
+        </label>
+        <input value="{{ request.user.username }}" disabled
+          class="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-slate-800 pt-4">
+        <p class="text-slate-400 text-sm mb-4">
+          Ganti Password
+          <span class="text-slate-600 font-normal">(kosongkan jika tidak ingin ganti)</span>
+        </p>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-slate-300 text-sm font-medium mb-2">Password Baru</label>
+            <input name="new_password" type="password" placeholder="Minimal 6 karakter"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm font-medium mb-2">Konfirmasi Password Baru</label>
+            <input name="confirm_password" type="password" placeholder="Ulangi password baru"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-3 rounded-xl transition-all text-sm">
+          Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
