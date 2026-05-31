@@ -35,7 +35,7 @@ Transparan ke publik, lengkap untuk admin — dengan sistem role Bendahara & Ket
 
 | Layer | Stack |
 |---|---|
-| Backend | Django 5.x (Python 3.12) |
+| Backend | Django 5.2.8 (Python 3.12) |
 | Database | SQLite (dev) / PostgreSQL (prod) |
 | Frontend | Tailwind CSS (CDN) + Chart.js |
 | Export PDF | ReportLab |
